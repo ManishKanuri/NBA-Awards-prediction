@@ -1,0 +1,37 @@
+# Stray empty file at repo root (optional local scratch)
+/.py
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+.eggs/
+dist/
+build/
+
+# Cached NBA API responses (regenerate locally)
+data/cache/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Testing / coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Environment secrets (if you add later)
+.env
+.env.local

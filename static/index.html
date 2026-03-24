@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>NBA Lab — powered by Manish Kanuri</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/assets/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div class="shell">
+      <header class="site-header">
+        <div class="brand">
+          <div class="nba-stripe" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </div>
+          <h1 class="brand-mark">
+            <span class="nba-blue">NBA</span> <span class="nba-red">Lab</span>
+          </h1>
+          <p class="brand-powered">Powered by <strong>Manish Kanuri</strong></p>
+          <p class="brand-tag">
+            Statistical models on NBA.com data — tables below plus an assistant that answers questions by running the
+            same MVP, ROTY, DPOY, All-NBA 1st, and title models.
+          </p>
+        </div>
+        <div class="control-bar">
+          <label>
+            Season
+            <select id="global-season" aria-label="NBA season"></select>
+          </label>
+          <label class="toggle">
+            <input type="checkbox" id="opt-refresh" />
+            Refresh API cache
+          </label>
+          <label class="toggle">
+            <input type="checkbox" id="opt-quick" checked />
+            Quick train
+          </label>
+          <button type="button" class="btn btn-ghost" id="btn-run-all">Run all tabs</button>
+        </div>
+      </header>
+
+      <div id="global-alert" class="alert alert-error" role="alert"></div>
+
+      <div class="layout-split">
+        <div class="layout-main" id="main">
+          <div class="tabs-wrap">
+            <div class="tabs" role="tablist" aria-label="Analysis sections">
+              <button type="button" role="tab" aria-selected="true" aria-controls="panel-archetypes" id="tab-archetypes">
+                Archetypes
+              </button>
+              <button type="button" role="tab" aria-selected="false" aria-controls="panel-roty" id="tab-roty">ROTY</button>
+              <button type="button" role="tab" aria-selected="false" aria-controls="panel-dpoy" id="tab-dpoy">DPOY</button>
+              <button type="button" role="tab" aria-selected="false" aria-controls="panel-allnba" id="tab-allnba">
+                All-NBA 1st
+              </button>
+              <button type="button" role="tab" aria-selected="false" aria-controls="panel-mvp" id="tab-mvp">MVP</button>
+              <button type="button" role="tab" aria-selected="false" aria-controls="panel-title" id="tab-title">
+                Title
+              </button>
+            </div>
+          </div>
+
+          <section id="panel-archetypes" class="panel is-active" role="tabpanel" aria-labelledby="tab-archetypes">
+            <div class="panel-head">
+              <div>
+                <h2>Position-style clusters</h2>
+                <p class="panel-desc">
+                  Five clusters (PG, SG, SF, PF, C) from k-means — role summaries, not official positions.
+                </p>
+              </div>
+              <div class="panel-actions">
+                <span class="status-pill" id="status-archetypes">Idle</span>
+                <button type="button" class="btn btn-primary" id="btn-archetypes">Run</button>
+              </div>
+            </div>
+            <div class="row-extra">
+              <label>
+                Min MIN
+                <input type="number" id="arch-min-min" min="0" step="1" value="12" />
+              </label>
+              <label>
+                Rows
+                <input type="number" id="arch-top" min="5" max="150" value="40" />
+              </label>
+            </div>
+            <div id="metrics-archetypes"></div>
+            <div id="table-archetypes">
+              <p class="empty-hint">Run to see players and PG–C labels.</p>
+            </div>
+          </section>
+
+          <section id="panel-roty" class="panel" role="tabpanel" aria-labelledby="tab-roty">
+            <div class="panel-head">
+              <div>
+                <h2>Rookie of the year proxy</h2>
+                <p class="panel-desc">Historical ROTY winners vs the league.</p>
+              </div>
+              <div class="panel-actions">
+                <span class="status-pill" id="status-roty">Idle</span>
+                <button type="button" class="btn btn-primary" id="btn-roty">Train &amp; rank</button>
+              </div>
+            </div>
+            <div class="row-extra">
+              <label>
+                Top rows
+                <input type="number" id="roty-top" min="5" max="50" value="15" />
+              </label>
+            </div>
+            <div id="metrics-roty"></div>
+            <div id="table-roty">
+              <p class="empty-hint">Train to see rankings.</p>
+            </div>
+          </section>
+
+          <section id="panel-dpoy" class="panel" role="tabpanel" aria-labelledby="tab-dpoy">
+            <div class="panel-head">
+              <div>
+                <h2>DPOY proxy</h2>
+                <p class="panel-desc">Past Defensive Player of the Year patterns.</p>
+              </div>
+              <div class="panel-actions">
+                <span class="status-pill" id="status-dpoy">Idle</span>
+                <button type="button" class="btn btn-primary" id="btn-dpoy">Train &amp; rank</button>
+              </div>
+            </div>
+            <div class="row-extra">
+              <label>
+                Top rows
+                <input type="number" id="dpoy-top" min="5" max="50" value="15" />
+              </label>
+            </div>
+            <div id="metrics-dpoy"></div>
+            <div id="table-dpoy">
+              <p class="empty-hint">Train to see rankings.</p>
+            </div>
+          </section>
+
+          <section id="panel-allnba" class="panel" role="tabpanel" aria-labelledby="tab-allnba">
+            <div class="panel-head">
+              <div>
+                <h2>First team All-NBA proxy</h2>
+                <p class="panel-desc">Five first-teamers per season in training data.</p>
+              </div>
+              <div class="panel-actions">
+                <span class="status-pill" id="status-allnba">Idle</span>
+                <button type="button" class="btn btn-primary" id="btn-allnba">Train &amp; rank</button>
+              </div>
+            </div>
+            <div class="row-extra">
+              <label>
+                Top rows
+                <input type="number" id="allnba-top" min="5" max="50" value="20" />
+              </label>
+            </div>
+            <div id="metrics-allnba"></div>
+            <div id="table-allnba">
+              <p class="empty-hint">Train to see rankings.</p>
+            </div>
+          </section>
+
+          <section id="panel-mvp" class="panel" role="tabpanel" aria-labelledby="tab-mvp">
+            <div class="panel-head">
+              <div>
+                <h2>MVP proxy</h2>
+                <p class="panel-desc">Past MVPs vs regular-season player features.</p>
+              </div>
+              <div class="panel-actions">
+                <span class="status-pill" id="status-mvp">Idle</span>
+                <button type="button" class="btn btn-primary" id="btn-mvp">Train &amp; rank</button>
+              </div>
+            </div>
+            <div class="row-extra">
+              <label>
+                Top rows
+                <input type="number" id="mvp-top" min="5" max="50" value="15" />
+              </label>
+            </div>
+            <div id="metrics-mvp"></div>
+            <div id="table-mvp">
+              <p class="empty-hint">Train to see rankings.</p>
+            </div>
+          </section>
+
+          <section id="panel-title" class="panel" role="tabpanel" aria-labelledby="tab-title">
+            <div class="panel-head">
+              <div>
+                <h2>Title likelihood</h2>
+                <p class="panel-desc">Team advanced stats vs past champions.</p>
+              </div>
+              <div class="panel-actions">
+                <span class="status-pill" id="status-title">Idle</span>
+                <button type="button" class="btn btn-primary" id="btn-title">Train &amp; rank</button>
+              </div>
+            </div>
+            <div class="row-extra">
+              <label>
+                Top rows
+                <input type="number" id="title-top" min="5" max="30" value="12" />
+              </label>
+            </div>
+            <div id="metrics-title"></div>
+            <div id="table-title">
+              <p class="empty-hint">Train to see team rankings.</p>
+            </div>
+          </section>
+        </div>
+
+        <aside class="chat-aside" aria-label="NBA Lab assistant">
+          <div class="chat-card">
+            <div class="chat-card-head">
+              <span class="chat-badge">Assistant</span>
+              <h2 class="chat-title">Ask the models</h2>
+              <p class="chat-sub">Natural questions run the same pipelines as the tabs — answers are model-led, not league picks.</p>
+            </div>
+            <div id="chat-thread" class="chat-thread" role="log" aria-live="polite" aria-relevant="additions">
+              <div class="chat-msg bot">
+                <div class="chat-msg-inner">
+                  Hi — try <strong>Who will win MVP this season?</strong>, <strong>ROTY?</strong>,
+                  <strong>DPOY?</strong>, <strong>championship?</strong>, or type <strong>everything</strong> for a full
+                  rundown. Match the season in the header first.
+                </div>
+              </div>
+            </div>
+            <div class="chat-chips" id="chat-chips">
+              <button type="button" class="chip" data-q="Who will win MVP this season?">MVP</button>
+              <button type="button" class="chip" data-q="Who will win Rookie of the Year?">ROTY</button>
+              <button type="button" class="chip" data-q="Who will win Defensive Player of the Year?">DPOY</button>
+              <button type="button" class="chip" data-q="Who will win the championship?">Title</button>
+              <button type="button" class="chip" data-q="Give me everything — MVP, ROTY, DPOY, All-NBA first team, and title.">
+                All
+              </button>
+            </div>
+            <form class="chat-form" id="chat-form" autocomplete="off">
+              <label class="visually-hidden" for="chat-input">Message</label>
+              <textarea
+                id="chat-input"
+                class="chat-input"
+                rows="2"
+                placeholder="Ask about MVP, ROTY, DPOY, All-NBA, or the title…"
+              ></textarea>
+              <button type="submit" class="btn btn-primary chat-send" id="chat-send">Send</button>
+            </form>
+          </div>
+        </aside>
+      </div>
+
+      <footer class="site-footer">
+        <div class="nba-lockup">NBA LAB — POWERED BY MANISH KANURI</div>
+        Data: stats.nba.com via nba_api. Assistant calls local model endpoints only. Not betting advice.
+      </footer>
+    </div>
+    <script src="/assets/app.js" defer></script>
+  </body>
+</html>
